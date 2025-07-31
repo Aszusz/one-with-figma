@@ -1,5 +1,4 @@
-// This plugin will open a window to prompt the user to enter a number, and
-// it will then create that many rectangles on the screen.
+// This plugin displays the current Figma selection and shows the IDs of selected elements.
 
 // This file holds the main code for plugins. Code in this file has access to
 // the *figma document* via the figma global object.
@@ -7,31 +6,36 @@
 // full browser environment (See https://www.figma.com/plugin-docs/how-plugins-run).
 
 // This shows the HTML page in "ui.html".
-figma.showUI(__html__);
+figma.showUI(__html__, { width: 300, height: 400 });
 
 // Calls to "parent.postMessage" from within the HTML page will trigger this
 // callback. The callback will be passed the "pluginMessage" property of the
 // posted message.
-figma.ui.onmessage = (msg: { type: string; count: number }) => {
+figma.ui.onmessage = (msg: { type: string }) => {
   // One way of distinguishing between different types of messages sent from
   // your HTML page is to use an object with a "type" property like this.
-  if (msg.type === 'create-shapes-x') {
-    // This plugin creates rectangles on the screen.
-    const numberOfRectangles = msg.count;
+  if (msg.type === 'get-selection') {
+    // Get the current selection
+    const selection = figma.currentPage.selection;
 
-    const nodes: SceneNode[] = [];
-    for (let i = 0; i < numberOfRectangles; i++) {
-      const rect = figma.createRectangle();
-      rect.x = i * 150;
-      rect.fills = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }];
-      figma.currentPage.appendChild(rect);
-      nodes.push(rect);
-    }
-    figma.currentPage.selection = nodes;
-    figma.viewport.scrollAndZoomIntoView(nodes);
+    // Extract the IDs from the selected nodes
+    const selectedIds = selection.map((node) => node.id);
+
+    // Send the selection data back to the UI
+    figma.ui.postMessage({
+      type: 'selection-ids',
+      data: {
+        ids: selectedIds,
+        count: selection.length,
+      },
+    });
+
+    // Don't close the plugin automatically - let the user interact with it
+    return;
   }
 
-  // Make sure to close the plugin when you're done. Otherwise the plugin will
-  // keep running, which shows the cancel button at the bottom of the screen.
-  figma.closePlugin();
+  if (msg.type === 'cancel') {
+    // Make sure to close the plugin when the user clicks cancel.
+    figma.closePlugin();
+  }
 };

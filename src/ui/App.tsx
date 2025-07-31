@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function App() {
-  const [count, setCount] = useState(5);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectionCount, setSelectionCount] = useState(0);
 
-  const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setCount(Number(event.target.value));
-  };
+  useEffect(() => {
+    // Listen for messages from the plugin
+    window.onmessage = (event) => {
+      const { type, data } = event.data.pluginMessage || {};
+      if (type === 'selection-ids') {
+        setSelectedIds(data.ids);
+        setSelectionCount(data.count);
+      }
+    };
+  }, []);
 
-  const handleCreate = () => {
+  const handleGetSelection = () => {
     parent.postMessage(
       {
         pluginMessage: {
-          type: 'create-shapes-x',
-          count,
+          type: 'get-selection',
         },
       },
       '*',
@@ -32,37 +39,41 @@ function App() {
 
   return (
     <div className="p-6 max-w-sm mx-auto bg-white rounded-xl space-y-4">
-      <h2 className="text-2xl font-bold text-gray-900">Rectangle Creator</h2>
+      <h2 className="text-2xl font-bold text-gray-900">Selection Inspector</h2>
 
-      <div className="flex items-center space-x-2">
-        <label htmlFor="count" className="text-gray-700 font-medium">
-          Count:
-        </label>
-        <input
-          id="count"
-          type="number"
-          value={count}
-          onChange={handleOnChange}
-          className="w-20 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+      <div className="space-y-2">
+        <p className="text-gray-700">
+          Current selection: <span className="font-semibold">{selectionCount} item(s)</span>
+        </p>
       </div>
 
       <div className="flex space-x-3">
         <button
-          id="create"
-          onClick={handleCreate}
+          onClick={handleGetSelection}
           className="px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out"
         >
-          Create
+          Get Selection
         </button>
         <button
-          id="cancel"
           onClick={handleCancel}
           className="px-4 py-2 bg-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition duration-150 ease-in-out"
         >
           Cancel
         </button>
       </div>
+
+      {selectedIds.length > 0 && (
+        <div className="mt-4 space-y-2">
+          <h3 className="text-lg font-semibold text-gray-900">Selected IDs:</h3>
+          <div className="max-h-40 overflow-y-auto bg-gray-50 rounded-md p-3">
+            {selectedIds.map((id, index) => (
+              <div key={index} className="text-sm font-mono text-gray-700 py-1 border-b border-gray-200 last:border-b-0">
+                {id}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
