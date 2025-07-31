@@ -1,12 +1,12 @@
-import { FigmaMsgs, type FigmaMsg } from '../common/figma-message';
+import { PluginMsgs, type PluginMsg } from '../common/plugin-message';
 
 figma.showUI(__html__, { width: 300, height: 400 });
 
-figma.ui.onmessage = (msg: FigmaMsg) => {
+figma.ui.onmessage = (msg: PluginMsg) => {
   switch (msg.type) {
-    case FigmaMsgs.type['get-selection']:
+    case PluginMsgs.type['plugin-ui/get-selection']:
       return handleGetSelection();
-    case FigmaMsgs.type['deselect']:
+    case PluginMsgs.type['plugin-ui/deselect']:
       return handleDeselect();
     default:
       return;
@@ -16,7 +16,7 @@ figma.ui.onmessage = (msg: FigmaMsg) => {
 const handleGetSelection = () => {
   const selection = figma.currentPage.selection;
   const selectedIds = selection.map((node) => node.id);
-  const msg = FigmaMsgs.create['selection-ids']({
+  const msg = PluginMsgs.create['plugin-main/selection-ids']({
     ids: selectedIds,
     count: selection.length,
   });
@@ -25,7 +25,7 @@ const handleGetSelection = () => {
 
 const handleDeselect = () => {
   figma.currentPage.selection = [];
-  const msg = FigmaMsgs.create['selection-ids']({
+  const msg = PluginMsgs.create['plugin-main/selection-ids']({
     ids: [],
     count: 0,
   });

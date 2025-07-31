@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FigmaMsgs, unwrap, wrap } from '../common/figma-message';
+import { PluginMsgs, unwrap, wrap } from '../common/plugin-message';
 
 function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -9,7 +9,7 @@ function App() {
     // Listen for messages from the plugin
     window.onmessage = (event) => {
       const msg = unwrap(event.data);
-      if (FigmaMsgs.is['selection-ids'](msg)) {
+      if (PluginMsgs.is['plugin-main/selection-ids'](msg)) {
         setSelectedIds(msg.data.ids);
         setSelectionCount(msg.data.count);
       }
@@ -17,12 +17,12 @@ function App() {
   }, []);
 
   const handleGetSelection = () => {
-    const msg = FigmaMsgs.create['get-selection'](null);
+    const msg = PluginMsgs.create['plugin-ui/get-selection'](null);
     parent.postMessage(wrap(msg), '*');
   };
 
   const handleDeselect = () => {
-    const msg = FigmaMsgs.create['deselect'](null);
+    const msg = PluginMsgs.create['plugin-ui/deselect'](null);
     parent.postMessage(wrap(msg), '*');
   };
 
