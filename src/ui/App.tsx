@@ -1,29 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useContext } from 'react';
 import { PluginMsgs, unwrap, wrap } from '../common/plugin-message';
+import { StoreContext } from './main';
+import { useDispatch, useSelector } from '../lib/strict-redux/hooks';
+import { selectSelectionCount, selectSelectionIds } from './selectors';
+import { Actions } from './actions';
 
 function App() {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [selectionCount, setSelectionCount] = useState(0);
+  const store = useContext(StoreContext);
+  const dispatch = useDispatch(store);
+  const selectedIds = useSelector(store, selectSelectionIds);
+  const selectionCount = useSelector(store, selectSelectionCount);
 
   useEffect(() => {
     // Listen for messages from the plugin
     window.onmessage = (event) => {
       const msg = unwrap(event.data);
       if (PluginMsgs.is['plugin-main/selection-ids'](msg)) {
-        setSelectedIds(msg.data.ids);
-        setSelectionCount(msg.data.count);
+        const action = Actions.create['md/selection-ids-received'](msg.data);
+        dispatch(action);
       }
     };
-  }, []);
+  }, [dispatch]);
 
   const handleGetSelection = () => {
     const msg = PluginMsgs.create['plugin-ui/get-selection'](null);
     parent.postMessage(wrap(msg), '*');
+    // const action = Actions.create['ui/get-selection-clicked'](null);
+    // dispatch(action);
   };
 
   const handleDeselect = () => {
     const msg = PluginMsgs.create['plugin-ui/deselect'](null);
     parent.postMessage(wrap(msg), '*');
+    // const action = Actions.create['ui/deselect-clicked'](null);
+    // dispatch(action);
   };
 
   return (
