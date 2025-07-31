@@ -5,12 +5,15 @@ import App from './App.tsx';
 import { createStore } from '../lib/strict-redux/store.ts';
 import { initialState } from './state.ts';
 import { reducer } from './reducer.ts';
-import { figmaMd } from './figma-md.ts';
+import {
+  messagingMiddleware,
+  productionMessagingContext,
+} from './messaging-md.ts';
 
 const store = createStore({
   initialState,
   reducers: [reducer],
-  middleware: [figmaMd],
+  middleware: [messagingMiddleware(productionMessagingContext)],
 });
 
 export const StoreContext = createContext(store);
