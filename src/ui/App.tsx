@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { FigmaMsgs, unwrap, wrap } from '../common/figma-message';
 
 function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -7,34 +8,22 @@ function App() {
   useEffect(() => {
     // Listen for messages from the plugin
     window.onmessage = (event) => {
-      const { type, data } = event.data.pluginMessage || {};
-      if (type === 'selection-ids') {
-        setSelectedIds(data.ids);
-        setSelectionCount(data.count);
+      const msg = unwrap(event.data);
+      if (FigmaMsgs.is['selection-ids'](msg)) {
+        setSelectedIds(msg.data.ids);
+        setSelectionCount(msg.data.count);
       }
     };
   }, []);
 
   const handleGetSelection = () => {
-    parent.postMessage(
-      {
-        pluginMessage: {
-          type: 'get-selection',
-        },
-      },
-      '*',
-    );
+    const msg = FigmaMsgs.create['get-selection'](null);
+    parent.postMessage(wrap(msg), '*');
   };
 
   const handleDeselect = () => {
-    parent.postMessage(
-      {
-        pluginMessage: {
-          type: 'deselect',
-        },
-      },
-      '*',
-    );
+    const msg = FigmaMsgs.create['deselect'](null);
+    parent.postMessage(wrap(msg), '*');
   };
 
   return (
@@ -43,7 +32,8 @@ function App() {
 
       <div className="space-y-2">
         <p className="text-gray-700">
-          Current selection: <span className="font-semibold">{selectionCount} item(s)</span>
+          Current selection:{' '}
+          <span className="font-semibold">{selectionCount} item(s)</span>
         </p>
       </div>
 
@@ -67,7 +57,10 @@ function App() {
           <h3 className="text-lg font-semibold text-gray-900">Selected IDs:</h3>
           <div className="max-h-40 overflow-y-auto bg-gray-50 rounded-md p-3">
             {selectedIds.map((id, index) => (
-              <div key={index} className="text-sm font-mono text-gray-700 py-1 border-b border-gray-200 last:border-b-0">
+              <div
+                key={index}
+                className="text-sm font-mono text-gray-700 py-1 border-b border-gray-200 last:border-b-0"
+              >
                 {id}
               </div>
             ))}
