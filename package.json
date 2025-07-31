@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && npm run build:main",
-    "build:main": "esbuild lib/code.ts --bundle --outfile=dist/code.js",
+    "build": "npm run build:ui && npm run build:main",
+    "build:ui": "tsc -b && vite build",
+    "build:main": "esbuild src/main/code.ts --bundle --outfile=dist/code.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write ."
