@@ -34,8 +34,17 @@ figma.ui.onmessage = (msg: { type: string }) => {
     return;
   }
 
-  if (msg.type === 'cancel') {
-    // Make sure to close the plugin when the user clicks cancel.
-    figma.closePlugin();
+  if (msg.type === 'deselect') {
+    // Clear the current selection
+    figma.currentPage.selection = [];
+    
+    // Send updated selection data back to the UI
+    figma.ui.postMessage({
+      type: 'selection-ids',
+      data: {
+        ids: [],
+        count: 0,
+      },
+    });
   }
 };
