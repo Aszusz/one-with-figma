@@ -15,7 +15,7 @@ figma.showUI(__html__);
 figma.ui.onmessage = (msg: { type: string; count: number }) => {
   // One way of distinguishing between different types of messages sent from
   // your HTML page is to use an object with a "type" property like this.
-  if (msg.type === 'create-shapes') {
+  if (msg.type === 'create-shapes-x') {
     // This plugin creates rectangles on the screen.
     const numberOfRectangles = msg.count;
 

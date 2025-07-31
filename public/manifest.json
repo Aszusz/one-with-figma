@@ -2,12 +2,12 @@
   "name": "one-with-figma",
   "id": "1532676041282702787",
   "api": "1.0.0",
-  "main": "dist/code.js",
+  "main": "code.js",
   "capabilities": [],
   "enableProposedApi": false,
   "documentAccess": "static-page",
   "editorType": ["figma"],
-  "ui": "dist/index.html",
+  "ui": "index.html",
   "networkAccess": {
     "allowedDomains": ["none"]
   }

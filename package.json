@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently \"npm run dev:ui\" \"npm run dev:main\"",
+    "dev:ui": "vite build --watch",
+    "dev:main": "esbuild src/main/code.ts --bundle --outfile=dist/code.js --watch",
     "build": "npm run build:ui && npm run build:main",
     "build:ui": "tsc -b && vite build",
     "build:main": "esbuild src/main/code.ts --bundle --outfile=dist/code.js",
     "lint": "eslint .",
-    "preview": "vite preview",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
+    "concurrently": "^9.2.0",
     "eslint": "^9.30.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",

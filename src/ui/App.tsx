@@ -12,7 +12,7 @@ function App() {
     parent.postMessage(
       {
         pluginMessage: {
-          type: 'create-shapes',
+          type: 'create-shapes-x',
           count,
         },
       },
@@ -33,7 +33,7 @@ function App() {
 
   return (
     <>
-      <h2>Rectangle Creator</h2>
+      <h2>Rectangle Creator X</h2>
       <p>
         Count:{' '}
         <input
