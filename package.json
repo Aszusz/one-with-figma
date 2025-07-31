@@ -11,7 +11,8 @@
     "build:ui": "tsc -b && vite build",
     "build:main": "esbuild src/main/code.ts --bundle --outfile=dist/code.js",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",
