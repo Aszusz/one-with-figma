@@ -1,33 +1,39 @@
 import { PluginMsgs, type PluginMsg } from '../common/plugin-message';
 
-figma.showUI(__html__, { width: 300, height: 400 });
+export const main = (figma: PluginAPI) => {
+  figma.showUI(__html__, { width: 300, height: 400 });
 
-figma.ui.onmessage = (msg: PluginMsg) => {
-  switch (msg.type) {
-    case PluginMsgs.type['plugin-ui/get-selection']:
-      return handleGetSelection();
-    case PluginMsgs.type['plugin-ui/deselect']:
-      return handleDeselect();
-    default:
-      return;
-  }
+  figma.ui.onmessage = (msg: PluginMsg) => {
+    switch (msg.type) {
+      case PluginMsgs.type['plugin-ui/get-selection']:
+        return handleGetSelection();
+      case PluginMsgs.type['plugin-ui/deselect']:
+        return handleDeselect();
+      default:
+        return;
+    }
+  };
+
+  const handleGetSelection = () => {
+    const selection = figma.currentPage.selection;
+    const selectedIds = selection.map((node) => node.id);
+    const msg = PluginMsgs.create['plugin-main/selection-ids']({
+      ids: selectedIds,
+      count: selection.length,
+    });
+    figma.ui.postMessage(msg);
+  };
+
+  const handleDeselect = () => {
+    figma.currentPage.selection = [];
+    const msg = PluginMsgs.create['plugin-main/selection-ids']({
+      ids: [],
+      count: 0,
+    });
+    figma.ui.postMessage(msg);
+  };
 };
 
-const handleGetSelection = () => {
-  const selection = figma.currentPage.selection;
-  const selectedIds = selection.map((node) => node.id);
-  const msg = PluginMsgs.create['plugin-main/selection-ids']({
-    ids: selectedIds,
-    count: selection.length,
-  });
-  figma.ui.postMessage(msg);
-};
+main(figma);
 
-const handleDeselect = () => {
-  figma.currentPage.selection = [];
-  const msg = PluginMsgs.create['plugin-main/selection-ids']({
-    ids: [],
-    count: 0,
-  });
-  figma.ui.postMessage(msg);
-};
+export default main;
