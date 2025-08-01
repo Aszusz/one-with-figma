@@ -4,15 +4,12 @@ import {
   PluginMsgs,
   unwrap,
   wrap,
-  type PluginMsg,
+  type WindowMsg,
 } from '../../common/plugin-message';
 import type { State } from '../core/state';
 
 export interface MessagingContext {
-  postMessage: (
-    message: { pluginMessage: PluginMsg },
-    targetOrigin: string,
-  ) => void;
+  postMessage: (message: WindowMsg, targetOrigin: string) => void;
   onMessage: (handler: (event: MessageEvent) => void) => void;
 }
 

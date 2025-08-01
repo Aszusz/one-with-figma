@@ -8,6 +8,8 @@ export const PluginMsgs = union('type', 'data', {
 
 export type PluginMsg = typeof PluginMsgs.Union;
 
-export const wrap = (msg: PluginMsg) => ({ pluginMessage: msg });
+export type WindowMsg = { pluginMessage: PluginMsg };
 
-export const unwrap = (msg: { pluginMessage: PluginMsg }) => msg.pluginMessage;
+export const wrap = (msg: PluginMsg) => ({ pluginMessage: msg }) as WindowMsg;
+
+export const unwrap = (msg: WindowMsg) => msg.pluginMessage;

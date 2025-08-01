@@ -1,6 +1,11 @@
 /// <reference types="@figma/plugin-typings" />
 
-import { wrap, unwrap, type PluginMsg } from '../common/plugin-message';
+import {
+  wrap,
+  unwrap,
+  type PluginMsg,
+  type WindowMsg,
+} from '../common/plugin-message';
 import type { MessagingContext } from '../ui/shell/messaging-md';
 import { vi } from 'vitest';
 
@@ -30,10 +35,10 @@ export function createTestContexts() {
   };
 
   const messagingContext: MessagingContext = {
-    postMessage: (message: { pluginMessage: PluginMsg }) => {
-      const msg = unwrap(message);
+    postMessage: (windowMsg: WindowMsg) => {
+      const pluginMsg = unwrap(windowMsg);
       if (pluginOnMessage) {
-        pluginOnMessage(msg);
+        pluginOnMessage(pluginMsg);
       }
     },
     onMessage: (handler) => {
