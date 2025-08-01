@@ -1,13 +1,13 @@
 // __test__/plugin.test.ts
 import { main } from '../main/code';
 import { createStore } from '../lib/strict-redux/store';
-import { reducer } from '../ui/reducer';
-import { messagingMiddleware } from '../ui/messaging-md';
-import { Actions } from '../ui/actions';
-import { selectSelectionIds, selectSelectionCount } from '../ui/selectors';
+import { reducer } from '../ui/core/reducer';
+import { messagingMiddleware } from '../ui/shell/messaging-md';
+import { Actions } from '../ui/core/actions';
+import { selectSelectionIds, selectSelectionCount } from '../ui/core/selectors';
 import { createTestContexts } from './test-utils';
 import { expect, test } from 'vitest';
-import { initialState } from '../ui/state';
+import { initialState } from '../ui/core/state';
 
 test('full selection flow: UI → Plugin → UI', () => {
   // 1) get your fake figma & messaging bridge

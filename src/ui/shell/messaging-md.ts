@@ -1,12 +1,12 @@
-import { type Middleware } from '../lib/strict-redux/types';
-import { type Action, Actions } from './actions';
+import { type Middleware } from '../../lib/strict-redux/types';
+import { type Action, Actions } from '../core/actions';
 import {
   PluginMsgs,
   unwrap,
   wrap,
   type PluginMsg,
-} from '../common/plugin-message';
-import type { State } from './state';
+} from '../../common/plugin-message';
+import type { State } from '../core/state';
 
 export interface MessagingContext {
   postMessage: (

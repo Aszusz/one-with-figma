@@ -1,7 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import { wrap, unwrap, type PluginMsg } from '../common/plugin-message';
-import type { MessagingContext } from '../ui/messaging-md';
+import type { MessagingContext } from '../ui/shell/messaging-md';
 import { vi } from 'vitest';
 
 type DeepPartial<T> = {

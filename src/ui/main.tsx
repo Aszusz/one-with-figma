@@ -1,11 +1,14 @@
 import { createContext, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import App from './App.tsx';
+import App from './components/App.tsx';
 import { createStore } from '../lib/strict-redux/store.ts';
-import { initialState } from './state.ts';
-import { reducer } from './reducer.ts';
-import { messagingMiddleware, windowMessagingContext } from './messaging-md.ts';
+import { initialState } from './core/state.ts';
+import { reducer } from './core/reducer.ts';
+import {
+  messagingMiddleware,
+  windowMessagingContext,
+} from './shell/messaging-md.ts';
 
 const store = createStore({
   initialState,

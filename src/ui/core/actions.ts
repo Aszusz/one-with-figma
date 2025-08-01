@@ -1,4 +1,4 @@
-import { ofType, union } from '../lib/strict-union';
+import { ofType, union } from '../../lib/strict-union';
 
 export const Actions = union('type', 'payload', {
   ['ui/get-selection-clicked']: ofType<null>(),

@@ -1,8 +1,8 @@
 import { useContext } from 'react';
-import { StoreContext } from './main';
-import { useDispatch, useSelector } from '../lib/strict-redux/hooks';
-import { selectSelectionCount, selectSelectionIds } from './selectors';
-import { Actions } from './actions';
+import { StoreContext } from '../main';
+import { useDispatch, useSelector } from '../../lib/strict-redux/hooks';
+import { selectSelectionCount, selectSelectionIds } from '../core/selectors';
+import { Actions } from '../core/actions';
 
 function App() {
   const store = useContext(StoreContext);
