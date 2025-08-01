@@ -16,9 +16,9 @@ export interface MessagingContext {
   onMessage: (handler: (event: MessageEvent) => void) => void;
 }
 
-export const productionMessagingContext: MessagingContext = {
+export const windowMessagingContext: MessagingContext = {
   postMessage: (message, targetOrigin) =>
-    parent.postMessage(message, targetOrigin),
+    window.parent.postMessage(message, targetOrigin),
   onMessage: (handler) => {
     window.onmessage = handler;
   },
