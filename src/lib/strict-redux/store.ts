@@ -1,4 +1,4 @@
-import type { StrictData } from "../strict-types";
+import type { StrictData } from '../strict-types';
 import type {
   Dispatch,
   Listener,
@@ -8,7 +8,7 @@ import type {
   StoreConfig,
   UnknownAction,
   Unsubscribe,
-} from "./types";
+} from './types';
 
 export const createStore = <
   TState extends StrictData,
@@ -27,7 +27,7 @@ export const createStore = <
 
   const baseDispatch: Dispatch<TAction> = async (action) => {
     if (isDispatching) {
-      throw new Error("Reducers may not dispatch actions.");
+      throw new Error('Reducers may not dispatch actions.');
     }
     try {
       isDispatching = true;

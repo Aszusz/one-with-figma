@@ -1,11 +1,11 @@
-import type { StrictData } from "../strict-types";
-import type { Dispatch, Store, UnknownAction } from "./types";
+import type { StrictData } from '../strict-types';
+import type { Dispatch, Store, UnknownAction } from './types';
 import {
   useCallback,
   useDebugValue,
   useRef,
   useSyncExternalStore,
-} from "react";
+} from 'react';
 
 export function useSelector<
   TState extends StrictData,

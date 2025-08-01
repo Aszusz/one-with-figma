@@ -1,4 +1,4 @@
-import type { StrictData } from "../strict-types";
+import type { StrictData } from '../strict-types';
 
 export type UnknownAction = { type: string; payload: StrictData };
 
