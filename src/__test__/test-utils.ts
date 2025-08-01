@@ -1,105 +1,65 @@
-import { createStore } from '../lib/strict-redux/store';
-import { initialState as defaultInitialState, type State } from '../ui/state';
-import { reducer } from '../ui/reducer';
-import { messagingMiddleware, type MessagingContext } from '../ui/messaging-md';
-import { main } from '../main/code';
-import { unwrap, wrap, type PluginMsg } from '../common/plugin-message';
-import { Action } from '../ui/actions';
-import { Store } from '../lib/strict-redux/types';
+import { wrap, unwrap, type PluginMsg } from '../common/plugin-message';
+import main from '../main/code';
+import type { MessagingContext } from '../ui/messaging-md';
+import { vi } from 'vitest';
 
-// Define minimal PluginAPI type for testing
-export interface PluginAPI {
-  showUI: (html: string, options?: { width: number; height: number }) => void;
-  ui: {
-    onmessage: ((msg: PluginMsg) => void) | null;
-    postMessage: (msg: PluginMsg) => void;
-  };
-  currentPage: {
-    selection: ReadonlyArray<{ id: string }>;
-  };
-}
-
-export interface TestHarness {
-  mockFigma: PluginAPI & {
-    setSelection: (nodes: Array<{ id: string }>) => void;
-  };
-  store: Store<State, Action>;
-  simulatePluginMessage: (msg: PluginMsg) => void;
-}
-
-interface SetupOptions {
-  initialSelection?: Array<{ id: string }>;
-  initialState?: State;
-}
-
-export function setupTestHarness(options: SetupOptions = {}): TestHarness {
-  const { initialSelection = [], initialState = defaultInitialState } = options;
-
-  // Message handlers that will be connected
-  let pluginMessageHandler: ((msg: PluginMsg) => void) | null = null;
-  let uiMessageHandler: ((event: MessageEvent) => void) | null = null;
-
-  // Current selection state
-  let currentSelection = initialSelection;
-
-  // Mock Figma API
-  const mockFigma = {
-    showUI: () => {},
+export interface TestContexts {
+  figma: {
+    showUI: ReturnType<typeof vi.fn>;
     ui: {
-      onmessage: null as ((msg: PluginMsg) => void) | null,
-      postMessage: (msg: PluginMsg) => {
-        // When plugin posts a message, deliver it to UI
-        if (uiMessageHandler) {
-          uiMessageHandler({ data: wrap(msg) } as MessageEvent);
-        }
+      onmessage: ((msg: PluginMsg) => void) | null;
+      postMessage: ReturnType<typeof vi.fn>;
+    };
+  };
+
+  messagingContext: MessagingContext;
+}
+
+type PluginAPI = Parameters<typeof main>[0];
+
+export function createTestContexts(
+  initialSelection: Array<{ id: string }> = [],
+) {
+  let pluginOnMessage: ((msg: PluginMsg) => void) | null = null;
+  let uiOnMessage: ((e: MessageEvent) => void) | null = null;
+  let selection = initialSelection.slice();
+
+  const figma: PluginAPI = {
+    showUI: vi.fn(),
+    ui: {
+      get onmessage() {
+        return pluginOnMessage;
       },
+      set onmessage(fn: ((msg: PluginMsg) => void) | null) {
+        pluginOnMessage = fn;
+      },
+      postMessage: vi.fn((msg: PluginMsg) => {
+        if (uiOnMessage) {
+          uiOnMessage({ data: wrap(msg) } as MessageEvent);
+        }
+      }),
     },
     currentPage: {
       get selection() {
-        return currentSelection;
+        return selection;
       },
-      set selection(newSelection: Array<{ id: string }>) {
-        currentSelection = newSelection;
+      set selection(nodes: Array<{ id: string }>) {
+        selection = nodes;
       },
-    },
-    // Test helper to update selection
-    setSelection: (nodes: Array<{ id: string }>) => {
-      currentSelection = nodes;
     },
   };
 
-  // Create messaging context for UI that sends to plugin
-  const uiMessagingContext: MessagingContext = {
-    postMessage: (message) => {
-      // When UI posts a message, deliver it to plugin
+  const messagingContext: MessagingContext = {
+    postMessage: (message: { pluginMessage: PluginMsg }) => {
       const msg = unwrap(message);
-      if (pluginMessageHandler) {
-        pluginMessageHandler(msg);
+      if (pluginOnMessage) {
+        pluginOnMessage(msg);
       }
     },
     onMessage: (handler) => {
-      uiMessageHandler = handler;
+      uiOnMessage = handler;
     },
   };
 
-  // Initialize plugin side
-  main(mockFigma as PluginAPI, '');
-  pluginMessageHandler = mockFigma.ui.onmessage!;
-
-  // Initialize UI side with store
-  const store = createStore({
-    initialState,
-    reducers: [reducer],
-    middleware: [messagingMiddleware(uiMessagingContext)],
-  });
-
-  return {
-    mockFigma,
-    store,
-    simulatePluginMessage: (msg: PluginMsg) => {
-      if (pluginMessageHandler) {
-        pluginMessageHandler(msg);
-      }
-    },
-  };
+  return { figma, messagingContext };
 }
