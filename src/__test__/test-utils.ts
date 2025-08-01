@@ -4,21 +4,9 @@ import { wrap, unwrap, type PluginMsg } from '../common/plugin-message';
 import type { MessagingContext } from '../ui/messaging-md';
 import { vi } from 'vitest';
 
-export type DeepPartial<T> = {
+type DeepPartial<T> = {
   [P in keyof T]?: DeepPartial<T[P]>;
 };
-
-export interface TestContexts {
-  figma: {
-    showUI: ReturnType<typeof vi.fn>;
-    ui: {
-      onmessage: ((msg: PluginMsg) => void) | undefined;
-      postMessage: ReturnType<typeof vi.fn>;
-    };
-  };
-
-  messagingContext: MessagingContext;
-}
 
 export function createTestContexts() {
   let pluginOnMessage: ((msg: PluginMsg) => void) | undefined = undefined;

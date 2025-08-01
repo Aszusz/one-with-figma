@@ -31,7 +31,7 @@ test('full selection flow: UI → Plugin → UI', () => {
   // 5) fire off your UI action
   store.dispatch(Actions.create['ui/get-selection-clicked'](null));
 
-  // 6) assertions just work
+  // 6) asert that the state is updated
   expect(selectSelectionIds(store.getState())).toEqual([
     'node-123',
     'node-456',
