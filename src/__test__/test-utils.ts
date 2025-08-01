@@ -1,13 +1,18 @@
+/// <reference types="@figma/plugin-typings" />
+
 import { wrap, unwrap, type PluginMsg } from '../common/plugin-message';
-import main from '../main/code';
 import type { MessagingContext } from '../ui/messaging-md';
 import { vi } from 'vitest';
+
+export type DeepPartial<T> = {
+  [P in keyof T]?: DeepPartial<T[P]>;
+};
 
 export interface TestContexts {
   figma: {
     showUI: ReturnType<typeof vi.fn>;
     ui: {
-      onmessage: ((msg: PluginMsg) => void) | null;
+      onmessage: ((msg: PluginMsg) => void) | undefined;
       postMessage: ReturnType<typeof vi.fn>;
     };
   };
@@ -15,22 +20,17 @@ export interface TestContexts {
   messagingContext: MessagingContext;
 }
 
-type PluginAPI = Parameters<typeof main>[0];
+export function createTestContexts() {
+  let pluginOnMessage: ((msg: PluginMsg) => void) | undefined = undefined;
+  let uiOnMessage: ((e: MessageEvent) => void) | undefined = undefined;
 
-export function createTestContexts(
-  initialSelection: Array<{ id: string }> = [],
-) {
-  let pluginOnMessage: ((msg: PluginMsg) => void) | null = null;
-  let uiOnMessage: ((e: MessageEvent) => void) | null = null;
-  let selection = initialSelection.slice();
-
-  const figma: PluginAPI = {
+  const figma: DeepPartial<PluginAPI> = {
     showUI: vi.fn(),
     ui: {
       get onmessage() {
         return pluginOnMessage;
       },
-      set onmessage(fn: ((msg: PluginMsg) => void) | null) {
+      set onmessage(fn: ((msg: PluginMsg) => void) | undefined) {
         pluginOnMessage = fn;
       },
       postMessage: vi.fn((msg: PluginMsg) => {
@@ -38,14 +38,6 @@ export function createTestContexts(
           uiOnMessage({ data: wrap(msg) } as MessageEvent);
         }
       }),
-    },
-    currentPage: {
-      get selection() {
-        return selection;
-      },
-      set selection(nodes: Array<{ id: string }>) {
-        selection = nodes;
-      },
     },
   };
 

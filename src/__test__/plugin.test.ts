@@ -14,7 +14,7 @@ test('full selection flow: UI → Plugin → UI', () => {
   const { figma, messagingContext } = createTestContexts();
 
   // 2) boot the plugin UI side
-  main(figma, '<html placeholder>');
+  main(figma as PluginAPI, '<html placeholder>');
 
   // 3) create your Redux store with only messagingMiddleware
   const store = createStore({
@@ -24,11 +24,9 @@ test('full selection flow: UI → Plugin → UI', () => {
   });
 
   // 4) in *this* test, override the selection as you like
-  figma.currentPage.selection = [
-    { id: 'node-123' },
-    { id: 'node-456' },
-    { id: 'node-789' },
-  ];
+  figma.currentPage = {
+    selection: [{ id: 'node-123' }, { id: 'node-456' }, { id: 'node-789' }],
+  };
 
   // 5) fire off your UI action
   store.dispatch(Actions.create['ui/get-selection-clicked'](null));
