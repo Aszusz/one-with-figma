@@ -1,69 +1,123 @@
-# React + TypeScript + Vite
+# One-with-Figma Plugin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern Figma plugin built with React, TypeScript, and a custom Redux implementation for type-safe state management and plugin-UI communication.
 
-Currently, two official plugins are available:
+## 🚀 Getting Started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Prerequisites
 
-## Expanding the ESLint configuration
+- Node.js 16+
+- npm or yarn
+- Figma desktop app
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Development
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# Clone and install
+git clone <repository-url>
+cd one-with-figma
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+# Start development
+npm run dev
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+# Build for production
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Creates `dist/code.js` (plugin code) and `dist/index.html` (UI bundle).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+### Available Commands
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+| Command          | Description                 |
+| ---------------- | --------------------------- |
+| `npm run dev`    | Development mode with watch |
+| `npm run build`  | Build for production        |
+| `npm run lint`   | Run ESLint                  |
+| `npm run format` | Run Prettier                |
+| `npm test`       | Run tests with Vitest       |
+
+## 🏗️ Architecture
+
+### Project Structure
+
 ```
+src/
+  ├── __test__/
+  │   ├── plugin.test.ts
+  │   └── test-utils.ts
+  ├── common/
+  │   └── plugin-message.ts
+  ├── lib/
+  ├── main/
+  │   └── code.ts
+  └── ui/
+      ├── components/
+      │   └── App.tsx
+      ├── core/
+      │   ├── actions.ts
+      │   ├── reducer.ts
+      │   ├── selectors.ts
+      │   └── state.ts
+      ├── shell/
+      │   └── messaging-md.ts
+      ├── index.css
+      ├── main.tsx
+      └── vite-env.d.ts
+```
+
+### Core Features
+
+**Strict Type System**: Constrained type system (`StrictData`) allowing only serializable values with discriminated unions for type-safe message passing.
+
+**Custom Redux**: Minimal, type-safe Redux with store creation, React hooks (`useSelector`, `useDispatch`), and middleware support.
+
+**Plugin-UI Communication**: Bidirectional messaging using discriminated unions:
+
+- UI → Plugin: `plugin-ui/get-selection`, `plugin-ui/deselect`
+- Plugin → UI: `plugin-main/selection-ids`
+
+### Data Flow
+
+```
+User Action → Redux Action → Messaging Middleware → Plugin Message → Figma API
+                                                                        ↓
+Redux Store ← Redux Action ← UI Message ← Plugin Response ← Selection Data
+```
+
+1. User clicks button → Redux action dispatched
+2. Messaging middleware sends message to plugin
+3. Plugin queries Figma API and responds
+4. Messaging middleware receives message and sends Redux action
+5. Redux store updates
+6. Components re-render with new data
+
+## 🛠️ Build System
+
+Dual build system optimized for Figma:
+
+- **UI Build (Vite)**: React + TypeScript + Tailwind → single HTML file
+- **Plugin Build (esbuild)**: Fast Figma plugin code compilation
+
+Key tools:
+
+- **vite-plugin-singlefile**: Bundles all assets into single HTML (Figma requirement)
+- **@figma/plugin-typings**: Official Figma API types
+
+## 🧪 Testing
+
+Uses **Vitest** for fast, Vite-native testing with integration tests covering the full UI → Plugin → UI flow:
+
+## 🚀 Deployment
+
+1. Build: `npm run build`
+2. In Figma: Plugins → Development → Import plugin from manifest
+3. Select `manifest.json` from project root
+
+## 💡 Tech Stack
+
+- **React** + **TypeScript** - UI with full type safety
+- **Tailwind CSS** - Utility-first styling
+- **Vite** + **Vitest** - Fast build and testing
+- **Custom Redux** - Lightweight state management
+- **esbuild** - Fast plugin compilation
